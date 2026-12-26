@@ -34,10 +34,10 @@ EXTRAS_REVERSE = {value: key for key, value in EXTRAS.items()}
 
 def _character_direction(character):
     """جهت تبدیل یک حرف را از نوع نوشتار آن تشخیص می‌دهد."""
+    if "\u0600" <= character <= "\u06ff":
+        return "fa_to_en"
     if character.isascii() and character.isalpha():
         return "en_to_fa"
-    if "\u0600" <= character <= "\u06ff" and character.isalpha():
-        return "fa_to_en"
     return None
 
 
