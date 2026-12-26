@@ -310,6 +310,7 @@ class ConverterApp(ctk.CTk):
         self.input_box.pack(fill="both", expand=True, padx=15, pady=(0, 8))
         self.input_box.tag_config("rtl", justify="right")
         self.input_box.bind("<KeyRelease>", self._input_changed)
+        self.input_box.bind("<<Paste>>", self._input_changed, add="+")
 
         foot = ctk.CTkFrame(card, fg_color="transparent")
         foot.pack(fill="x", padx=16, pady=(3, 12))
@@ -348,35 +349,49 @@ class ConverterApp(ctk.CTk):
             self.output_box.insert("1.0", result)
         self._align(self.output_box, result)
         self.output_box.configure(state="disabled")
-        direction = detect_direction(source)
+        self._update_detection(source)
+        self.output_count.configure(text=f"{len(result)} نویسه")
+        return result
+
+    def _update_detection(self, source: str) -> None:
+        self.input_count.configure(text=f"{len(source)} نویسه")
         if source.strip():
-            if direction == "fa_to_en":
-                badge, detail = "●  تشخیص فارسی", "زبان: فارسی (FA)  ←  چیدمان مقصد: انگلیسی"
+            if detect_direction(source) == "fa_to_en":
+                badge = "●  تشخیص فارسی"
+                detail = "زبان: فارسی (FA)  ←  چیدمان مقصد: انگلیسی"
             else:
-                badge, detail = "●  تشخیص انگلیسی", "زبان: انگلیسی (EN)  ←  چیدمان مقصد: فارسی"
-            self.detect_badge.configure(text=badge, text_color=self.palette["success"])
+                badge = "●  تشخیص انگلیسی"
+                detail = "زبان: انگلیسی (EN)  ←  چیدمان مقصد: فارسی"
+            self.detect_badge.configure(
+                text=badge, text_color=self.palette["success"]
+            )
             self.direction_detail.configure(text=detail)
         else:
             self.detect_badge.configure(
                 text="●  منتظر متن ورودی", text_color=self.palette["muted"]
             )
             self.direction_detail.configure(text="زبان ورودی: —")
-        self.input_count.configure(text=f"{len(source)} نویسه")
-        self.output_count.configure(text=f"{len(result)} نویسه")
-        return result
 
     def _input_changed(self, _event: Any = None) -> None:
         self.source = self.input_box.get("1.0", "end-1c")
+        self._align(self.input_box, self.source)
+        self._update_detection(self.source)
         if not self.source.strip():
             if self._job is not None:
-                self.after_cancel(self._job)
+                try:
+                    self.after_cancel(self._job)
+                except tk.TclError:
+                    pass
                 self._job = None
             self._update_output()
             self._status("متن ورودی پاک شد.")
             return
         if self.live:
             if self._job is not None:
-                self.after_cancel(self._job)
+                try:
+                    self.after_cancel(self._job)
+                except tk.TclError:
+                    pass
             self._job = self.after(35, self._flush_live)
 
     def _flush_live(self) -> None:
