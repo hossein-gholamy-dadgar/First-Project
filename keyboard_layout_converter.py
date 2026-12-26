@@ -32,6 +32,18 @@ EXTRAS = dict(zip("0123456789?", "۰۱۲۳۴۵۶۷۸۹؟"))
 EXTRAS_REVERSE = {value: key for key, value in EXTRAS.items()}
 
 
+ARABIC_TO_PERSIAN = str.maketrans({"ي": "ی", "ك": "ک"})
+
+
+def _normalize_source(text):
+    """Normalize Arabic variants and all-uppercase Caps Lock input."""
+    text = text.translate(ARABIC_TO_PERSIAN)
+    latin = [ch for ch in text if ch.isascii() and ch.isalpha()]
+    if latin and all(ch.isupper() for ch in latin):
+        text = text.lower()
+    return text
+
+
 def _character_direction(character):
     """جهت تبدیل یک حرف را از نوع نوشتار آن تشخیص می‌دهد."""
     if "\u0600" <= character <= "\u06ff":
@@ -43,6 +55,7 @@ def _character_direction(character):
 
 def detect_direction(text):
     """جهت آخرین حرف فارسی یا لاتین متن را برمی‌گرداند."""
+    text = _normalize_source(text)
     for character in reversed(text):
         direction = _character_direction(character)
         if direction is not None:
@@ -57,6 +70,7 @@ def convert_text(source_text, *, extras=False):
     نویسه‌های خنثی مانند فاصله و عدد، جهت آخرین حرف را دنبال می‌کنند؛
     نویسه‌های خنثی ابتدای متن از جهت اولین حرف استفاده می‌کنند.
     """
+    source_text = _normalize_source(source_text)
     initial_direction = next(
         (
             direction

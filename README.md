@@ -18,7 +18,6 @@
 
 - Python 3.10+
 - CustomTkinter
-- Pillow
 - SQLite
 - pytest
 

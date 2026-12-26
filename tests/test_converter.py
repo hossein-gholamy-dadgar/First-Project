@@ -51,9 +51,15 @@ def test_modern_gui_module_imports_when_dependency_is_installed():
     assert callable(modern_gui.main)
 
 
-def test_modern_gui_color_interpolation():
-    pytest.importorskip("customtkinter")
-    from modern_gui import ConverterApp
+def test_arabic_yeh_and_kaf_are_normalized():
+    assert convert_text("يكي") == "d;d"
+    assert convert_text("ك") == ";"
 
-    assert ConverterApp._mix_color("#000000", "#FFFFFF", 0.5) == "#808080"
-    assert ConverterApp._mix_color("#112233", "#112233", 0.7) == "#112233"
+
+def test_all_caps_text_is_treated_as_caps_lock():
+    assert convert_text("SGHL") == "سلام"
+    assert convert_text("HELLO") == "اثممخ"
+
+
+def test_shifted_letters_remain_supported_in_mixed_case():
+    assert convert_text("sH") == "سآ"

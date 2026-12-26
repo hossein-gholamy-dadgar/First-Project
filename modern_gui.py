@@ -58,7 +58,6 @@ class ConverterApp(ctk.CTk):
         self.minsize(940, 640)
         self.configure(fg_color=self.palette["bg"])
         self._build()
-        self.bind_all("<Control-Return>", self._hotkey)
 
     def _load_settings(self) -> dict[str, Any]:
         data = {"theme": "light", "live": True, "extras": False}
@@ -104,6 +103,12 @@ class ConverterApp(ctk.CTk):
         if not source.strip() or not result:
             return
         with sqlite3.connect(self.database_path) as db:
+            exists = db.execute(
+                "SELECT 1 FROM history WHERE source = ? AND result = ? LIMIT 1",
+                (source, result),
+            ).fetchone()
+            if exists:
+                return
             db.execute(
                 "INSERT INTO history(source,result,direction,created_at) VALUES(?,?,?,?)",
                 (source, result, detect_direction(source),
@@ -311,6 +316,7 @@ class ConverterApp(ctk.CTk):
         self.input_box.pack(fill="both", expand=True, padx=15, pady=(0, 8))
         self.input_box.tag_config("rtl", justify="right")
         self.input_box.bind("<KeyRelease>", self._input_changed)
+        self.input_box.bind("<Control-Return>", self._hotkey)
         self.input_box.bind("<<Paste>>", self._input_changed, add="+")
 
         foot = ctk.CTkFrame(card, fg_color="transparent")
@@ -328,15 +334,6 @@ class ConverterApp(ctk.CTk):
         box.tag_remove("rtl", "1.0", "end")
         if any("\u0600" <= ch <= "\u06ff" for ch in text):
             box.tag_add("rtl", "1.0", "end")
-
-    @staticmethod
-    def _mix_color(start: str, end: str, amount: float) -> str:
-        amount = max(0.0, min(1.0, amount))
-        a = tuple(int(start[i:i + 2], 16) for i in (1, 3, 5))
-        b = tuple(int(end[i:i + 2], 16) for i in (1, 3, 5))
-        return "#{:02X}{:02X}{:02X}".format(
-            *(round(x + (y - x) * amount) for x, y in zip(a, b))
-        )
 
     def _update_output(self) -> str:
         if self.input_box is None or self.output_box is None:
