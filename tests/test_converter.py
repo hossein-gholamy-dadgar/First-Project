@@ -28,3 +28,9 @@ def test_direction_detection():
 def test_invalid_direction_raises_value_error():
     with pytest.raises(ValueError):
         convert_text("test", "auto")
+
+
+def test_modern_gui_module_imports():
+    import modern_gui
+
+    assert callable(modern_gui.main)
