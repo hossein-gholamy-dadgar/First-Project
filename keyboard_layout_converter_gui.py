@@ -45,21 +45,13 @@ class KeyboardConverterApp:
             background="#f4f6f8",
             font=(self.font_name, 11)
         )
-        style.configure(
-            "TButton",
-            font=(self.font_name, 10),
-            padding=8
-        )
+        style.configure("TButton", font=(self.font_name, 10), padding=8)
         style.configure(
             "Accent.TButton",
             font=(self.font_name, 11, "bold"),
             padding=10
         )
-        style.configure(
-            "TCombobox",
-            font=(self.font_name, 10),
-            padding=6
-        )
+        style.configure("TCombobox", font=(self.font_name, 10), padding=6)
 
     def create_widgets(self):
         container = ttk.Frame(self.root, padding=22)
@@ -81,16 +73,20 @@ class KeyboardConverterApp:
 
         ttk.Label(container, text="جهت تبدیل:").pack(anchor="e")
 
-        self.direction = tk.StringVar(value="en_to_fa")
+        self.direction_labels = {
+            "انگلیسی به فارسی": "en_to_fa",
+            "فارسی به انگلیسی": "fa_to_en"
+        }
+        self.direction = tk.StringVar(value="انگلیسی به فارسی")
+
         direction_box = ttk.Combobox(
             container,
             textvariable=self.direction,
-            values=("en_to_fa", "fa_to_en"),
+            values=tuple(self.direction_labels.keys()),
             state="readonly",
             justify="center"
         )
         direction_box.pack(fill="x", pady=(5, 15))
-        direction_box.set("en_to_fa")
 
         ttk.Label(container, text="متن ورودی:").pack(anchor="e")
 
@@ -149,7 +145,8 @@ class KeyboardConverterApp:
 
     def convert(self):
         source_text = self.input_text.get("1.0", "end-1c")
-        direction = self.direction.get()
+        direction_label = self.direction.get()
+        direction = self.direction_labels[direction_label]
 
         if not source_text:
             messagebox.showinfo("متن ورودی", "ابتدا متنی وارد کنید.")
