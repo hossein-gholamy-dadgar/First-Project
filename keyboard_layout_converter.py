@@ -39,17 +39,10 @@ def detect_direction(text):
     return "fa_to_en" if persian > latin else "en_to_fa"
 
 
-def convert_text(source_text, direction, extras=False):
-    """تبدیل متن بر اساس جایگاه کلیدها در چیدمان فارسی و انگلیسی.
-
-    direction باید یکی از مقادیر en_to_fa یا fa_to_en باشد.
-    """
-    if direction == "en_to_fa":
-        mapping = english_to_persian
-    elif direction == "fa_to_en":
-        mapping = persian_to_english
-    else:
-        raise ValueError("جهت تبدیل نامعتبر است.")
+def convert_text(source_text, extras=False):
+    """تبدیل خودکار متن بر اساس زبان غالب ورودی و جایگاه کلیدها."""
+    direction = detect_direction(source_text)
+    mapping = english_to_persian if direction == "en_to_fa" else persian_to_english
 
     if extras:
         table = EXTRAS if direction == "en_to_fa" else EXTRAS_REVERSE
@@ -59,23 +52,10 @@ def convert_text(source_text, direction, extras=False):
 
 
 def main():
-    """اجرای نسخه خط فرمان برنامه."""
-    print("تبدیل چیدمان کیبورد")
-    print("1) انگلیسی به فارسی")
-    print("2) فارسی به انگلیسی")
-
-    direction_choice = input("جهت تبدیل را انتخاب کنید (1 یا 2): ").strip()
-
-    if direction_choice == "1":
-        direction = "en_to_fa"
-    elif direction_choice == "2":
-        direction = "fa_to_en"
-    else:
-        print("انتخاب نامعتبر است. فقط عدد 1 یا 2 را وارد کنید.")
-        return
-
+    """اجرای نسخه خط فرمان برنامه با تشخیص خودکار جهت."""
+    print("تبدیل خودکار چیدمان کیبورد")
     source_text = input("متن را وارد کنید: ")
-    print("نتیجه:", convert_text(source_text, direction))
+    print("نتیجه:", convert_text(source_text))
 
 
 if __name__ == "__main__":

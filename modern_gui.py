@@ -31,13 +31,6 @@ THEMES = {
         "on_accent": "#081322",
     },
 }
-MODES = {
-    "auto": "تشخیص خودکار",
-    "en_to_fa": "انگلیسی به فارسی",
-    "fa_to_en": "فارسی به انگلیسی",
-}
-
-
 class ConverterApp(ctk.CTk):
     def __init__(self) -> None:
         super().__init__()
@@ -46,7 +39,6 @@ class ConverterApp(ctk.CTk):
         self.database_path = self.base / "history.sqlite3"
         self.settings = self._load_settings()
         self.theme = self.settings["theme"]
-        self.mode = self.settings["mode"]
         self.live = self.settings["live"]
         self.extras = self.settings["extras"]
         self.page = "home"
@@ -83,7 +75,7 @@ class ConverterApp(ctk.CTk):
             self.bind_all("<Control-KeyPress>", self._windows_shortcuts)
 
     def _load_settings(self) -> dict[str, Any]:
-        data = {"theme": "light", "mode": "auto", "live": True, "extras": False}
+        data = {"theme": "light", "live": True, "extras": False}
         try:
             saved = json.loads(self.settings_path.read_text(encoding="utf-8"))
             if isinstance(saved, dict):
@@ -92,16 +84,13 @@ class ConverterApp(ctk.CTk):
             pass
         if data["theme"] not in THEMES:
             data["theme"] = "light"
-        if data["mode"] not in MODES:
-            data["mode"] = "auto"
         data["live"] = bool(data["live"])
         data["extras"] = bool(data["extras"])
         return data
 
     def _save_settings(self) -> None:
         self.settings = {
-            "theme": self.theme, "mode": self.mode,
-            "live": self.live, "extras": self.extras,
+            "theme": self.theme, "live": self.live, "extras": self.extras,
         }
         try:
             self.settings_path.write_text(
@@ -394,7 +383,7 @@ class ConverterApp(ctk.CTk):
         count = len(self._history(100))
         stats = ctk.CTkFrame(self.page_host, fg_color="transparent")
         stats.pack(fill="x", pady=(0, 17))
-        for title, value in [("تبدیل‌های ذخیره‌شده", str(count)), ("زبان‌های پشتیبانی‌شده", "۲"), ("روش تبدیل", "۳ حالت")]:
+        for title, value in [("تبدیل‌های ذخیره‌شده", str(count)), ("زبان‌های پشتیبانی‌شده", "۲"), ("روش تبدیل", "خودکار")]:
             card = self._card(stats)
             card.pack(side="right", fill="both", expand=True, padx=(0, 10))
             self._label(card, title, 10, color=p["muted"]).pack(anchor="e", padx=17, pady=(15, 5))
@@ -405,7 +394,7 @@ class ConverterApp(ctk.CTk):
         quick = self._card(lower)
         quick.pack(side="right", fill="both", expand=True, padx=(0, 10))
         self._label(quick, "دسترسی سریع", 13, True).pack(anchor="e", padx=17, pady=15)
-        for label, detail, page in [("مبدل متن", "پیش‌نمایش زنده و تبدیل دوطرفه", "converter"),
+        for label, detail, page in [("مبدل متن", "تشخیص خودکار جهت ورودی", "converter"),
                                     ("تاریخچه", "بازیابی تبدیل‌های پیشین", "history"),
                                     ("تنظیمات", "مدیریت پوسته و رفتار برنامه", "settings")]:
             row = ctk.CTkFrame(quick, fg_color=p["field"], corner_radius=10)
@@ -426,14 +415,9 @@ class ConverterApp(ctk.CTk):
         p = self.palette
         toolbar = self._card(self.page_host)
         toolbar.pack(fill="x", pady=(0, 12))
-        self.mode_control = ctk.CTkSegmentedButton(
-            toolbar, values=list(MODES.values()), command=self._mode_changed,
-            selected_color=p["accent"], selected_hover_color=p["hover"],
-            unselected_color=p["soft"], unselected_hover_color=p["border"],
-            text_color=p["text"], font=(FONT, 10), height=35,
+        self._label(toolbar, "حالت تبدیل: تشخیص خودکار", 11, True, p["accent"]).pack(
+            side="right", padx=16, pady=12
         )
-        self.mode_control.pack(side="right", padx=14, pady=12)
-        self.mode_control.set(MODES[self.mode])
         self.extra_switch = ctk.CTkSwitch(toolbar, text="اعداد و علائم", font=(FONT, 10),
                                           command=self._extras_changed)
         self.extra_switch.pack(side="left", padx=15)
@@ -460,7 +444,6 @@ class ConverterApp(ctk.CTk):
         actions = ctk.CTkFrame(self.page_host, fg_color="transparent")
         actions.pack(fill="x", pady=(12, 0))
         self._button(actions, "پاک کردن", self._clear, width=100).pack(side="right", padx=5)
-        self._button(actions, "تعویض جهت ⇄", self._swap, width=115).pack(side="right", padx=5)
         self._button(actions, "کپی نتیجه", self._copy, width=105).pack(side="left", padx=5)
         self._button(actions, "تبدیل متن  ↵", self._convert, True, 135).pack(side="left")
         self.status = self._label(actions, "آماده", 10, color=p["muted"])
@@ -483,7 +466,7 @@ class ConverterApp(ctk.CTk):
         return box, info
 
     def _direction(self, source: str) -> str:
-        return detect_direction(source) if self.mode == "auto" else self.mode
+        return detect_direction(source)
 
     @staticmethod
     def _align(box: Any, text: str) -> None:
@@ -497,7 +480,7 @@ class ConverterApp(ctk.CTk):
         source = self.input_box.get("1.0", "end-1c")
         self.source = source
         direction = self._direction(source)
-        result = convert_text(source, direction, self.extras)
+        result = convert_text(source, self.extras)
         self.output_box.configure(state="normal")
         self.output_box.delete("1.0", "end")
         self.output_box.insert("1.0", result)
@@ -524,11 +507,6 @@ class ConverterApp(ctk.CTk):
 
     def _flush_live_update(self) -> None:
         self._live_job = None
-        self._update_output()
-
-    def _mode_changed(self, label: str) -> None:
-        self.mode = {value: key for key, value in MODES.items()}[label]
-        self._save_settings()
         self._update_output()
 
     def _extras_changed(self) -> None:
@@ -577,20 +555,6 @@ class ConverterApp(ctk.CTk):
         self._update_output()
         self._set_status("متن‌ها پاک شدند.")
 
-    def _swap(self) -> None:
-        if self.input_box is None:
-            return
-        result = self._update_output()
-        old = self._direction(self.source)
-        self.mode = "fa_to_en" if old == "en_to_fa" else "en_to_fa"
-        self.mode_control.set(MODES[self.mode])
-        self.input_box.delete("1.0", "end")
-        self.input_box.insert("1.0", result)
-        self._align(self.input_box, result)
-        self.source = result
-        self._save_settings()
-        self._update_output()
-
     def _history_page(self) -> None:
         p = self.palette
         rows = self._history(100)
@@ -605,17 +569,14 @@ class ConverterApp(ctk.CTk):
         for _id, source, result, direction, stamp in rows:
             card = self._card(scroll)
             card.pack(fill="x", pady=5)
-            self._button(card, "بازیابی", lambda s=source, d=direction: self._restore(s, d), width=85).pack(side="left", padx=12, pady=12)
+            self._button(card, "بازیابی", lambda s=source: self._restore(s), width=85).pack(side="left", padx=12, pady=12)
             detail = ctk.CTkFrame(card, fg_color="transparent")
             detail.pack(side="right", fill="x", expand=True, padx=12, pady=10)
             self._label(detail, result[:90], 11, True).pack(anchor="e")
             self._label(detail, f"ورودی: {source[:65]}   •   {stamp}", 9, color=p["muted"]).pack(anchor="e", pady=(4, 0))
 
-    def _restore(self, source: str, direction: str) -> None:
+    def _restore(self, source: str) -> None:
         self.source = source
-        if direction in MODES:
-            self.mode = direction
-            self._save_settings()
         self._navigate("converter")
 
     def _clear_history(self) -> None:

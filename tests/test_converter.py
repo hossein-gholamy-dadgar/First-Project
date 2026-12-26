@@ -4,20 +4,20 @@ from keyboard_layout_converter import convert_text, detect_direction
 
 
 def test_english_to_persian_example():
-    assert convert_text("sghl", "en_to_fa") == "سلام"
+    assert convert_text("sghl") == "سلام"
 
 
 def test_persian_to_english_example():
-    assert convert_text("سلام", "fa_to_en") == "sghl"
+    assert convert_text("سلام") == "sghl"
 
 
 def test_unmapped_characters_are_preserved():
-    assert convert_text("hello! 123", "en_to_fa") == "اثممخ! 123"
+    assert convert_text("hello! 123") == "اثممخ! 123"
 
 
 def test_extras_convert_digits_and_question_mark():
-    assert convert_text("123?", "en_to_fa", extras=True) == "۱۲۳؟"
-    assert convert_text("۱۲۳؟", "fa_to_en", extras=True) == "123?"
+    assert convert_text("123?", extras=True) == "۱۲۳؟"
+    assert convert_text("۱۲۳؟", extras=True) == "123?"
 
 
 def test_direction_detection():
@@ -25,9 +25,9 @@ def test_direction_detection():
     assert detect_direction("hello") == "en_to_fa"
 
 
-def test_invalid_direction_raises_value_error():
-    with pytest.raises(ValueError):
-        convert_text("test", "auto")
+def test_conversion_uses_automatic_direction_only():
+    with pytest.raises(TypeError):
+        convert_text("test", "en_to_fa")
 
 
 def test_modern_gui_module_imports_when_dependency_is_installed():
