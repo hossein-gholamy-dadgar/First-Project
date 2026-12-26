@@ -32,23 +32,60 @@ EXTRAS = dict(zip("0123456789?", "۰۱۲۳۴۵۶۷۸۹؟"))
 EXTRAS_REVERSE = {value: key for key, value in EXTRAS.items()}
 
 
+def _character_direction(character):
+    """جهت تبدیل یک حرف را از نوع نوشتار آن تشخیص می‌دهد."""
+    if character.isascii() and character.isalpha():
+        return "en_to_fa"
+    if "\u0600" <= character <= "\u06ff" and character.isalpha():
+        return "fa_to_en"
+    return None
+
+
 def detect_direction(text):
-    """تشخیص جهت تبدیل بر اساس تعداد حروف فارسی و انگلیسی."""
-    persian = sum("\u0600" <= c <= "\u06ff" for c in text)
-    latin = sum(c.isascii() and c.isalpha() for c in text)
-    return "fa_to_en" if persian > latin else "en_to_fa"
+    """جهت آخرین حرف فارسی یا لاتین متن را برمی‌گرداند."""
+    for character in reversed(text):
+        direction = _character_direction(character)
+        if direction is not None:
+            return direction
+    return "en_to_fa"
 
 
 def convert_text(source_text, *, extras=False):
-    """تبدیل خودکار متن بر اساس زبان غالب ورودی و جایگاه کلیدها."""
-    direction = detect_direction(source_text)
-    mapping = english_to_persian if direction == "en_to_fa" else persian_to_english
+    """هر بخش را با توجه به زبان همان بخش تبدیل می‌کند.
 
-    if extras:
-        table = EXTRAS if direction == "en_to_fa" else EXTRAS_REVERSE
-        mapping = {**mapping, **table}
+    با عوض شدن حروف لاتین و فارسی، جهت تبدیل نیز بلافاصله عوض می‌شود.
+    نویسه‌های خنثی مانند فاصله و عدد، جهت آخرین حرف را دنبال می‌کنند؛
+    نویسه‌های خنثی ابتدای متن از جهت اولین حرف استفاده می‌کنند.
+    """
+    initial_direction = next(
+        (
+            direction
+            for character in source_text
+            if (direction := _character_direction(character)) is not None
+        ),
+        "en_to_fa",
+    )
+    active_direction = initial_direction
+    converted = []
 
-    return "".join(mapping.get(character, character) for character in source_text)
+    for character in source_text:
+        detected = _character_direction(character)
+        if detected is not None:
+            active_direction = detected
+
+        if active_direction == "en_to_fa":
+            mapping = english_to_persian
+            extra_mapping = EXTRAS
+        else:
+            mapping = persian_to_english
+            extra_mapping = EXTRAS_REVERSE
+
+        if extras and character in extra_mapping:
+            converted.append(extra_mapping[character])
+        else:
+            converted.append(mapping.get(character, character))
+
+    return "".join(converted)
 
 
 def main():

@@ -23,6 +23,20 @@ def test_extras_convert_digits_and_question_mark():
 def test_direction_detection():
     assert detect_direction("سلام") == "fa_to_en"
     assert detect_direction("hello") == "en_to_fa"
+    assert detect_direction("helloسلام") == "fa_to_en"
+    assert detect_direction("سلامhello") == "en_to_fa"
+
+
+def test_mixed_text_switches_direction_in_the_middle():
+    assert convert_text("sghlسلام") == "سلامsghl"
+    assert convert_text("سلامsghl") == "sghlسلام"
+    assert convert_text("sghl سلام") == "سلام sghl"
+    assert convert_text("سلام sghl") == "sghl سلام"
+
+
+def test_extra_digits_follow_the_language_of_their_section():
+    assert convert_text("sghl123سلام", extras=True) == "سلام۱۲۳sghl"
+    assert convert_text("سلام۱۲۳sghl", extras=True) == "sghl123سلام"
 
 
 def test_conversion_uses_automatic_direction_only():
