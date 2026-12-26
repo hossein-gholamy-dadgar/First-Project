@@ -16,7 +16,8 @@ english_to_persian = {
 # حروف بزرگ به همان حروف فارسی متناظر با کلید کوچک تبدیل می‌شوند.
 for key in list(english_to_persian):
     if len(key) == 1 and "a" <= key <= "z":
-        english_to_persian[key.upper()] = english_to_persian[key]
+        if key.upper() not in english_to_persian:
+            english_to_persian[key.upper()] = english_to_persian[key]
 
 # نگاشت معکوس فقط از کلیدهای اصلی ساخته می‌شود.
 # بنابراین حروف بزرگ، خروجی تبدیل فارسی به انگلیسی را تغییر نمی‌دهند.
