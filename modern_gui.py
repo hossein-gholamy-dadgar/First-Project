@@ -166,7 +166,7 @@ class ConverterApp(ctk.CTk):
         )
         self._label(
             controls, f"نسخه {APP_VERSION}", 9, color=p["muted"],
-            fg_color=p["soft"], corner_radius=16, padx=11, pady=8,
+            fg_color=p["soft"], corner_radius=16, width=82, height=28,
         ).pack(side="left")
 
         auto = ctk.CTkFrame(
@@ -283,7 +283,7 @@ class ConverterApp(ctk.CTk):
         )
         self._label(left, "✓  آماده کپی", 9, color=p["success"],
                     fg_color=p["success_soft"], corner_radius=15,
-                    padx=10, pady=6).pack(side="left")
+                    width=95, height=28).pack(side="left")
         self.output_count = self._label(foot, "۰ نویسه", 9, color=p["muted"])
         self.output_count.pack(side="right")
 
@@ -293,7 +293,7 @@ class ConverterApp(ctk.CTk):
         header.pack(fill="x", padx=17, pady=(15, 11))
         self.detect_badge = self._label(
             header, "●  منتظر متن ورودی", 9, color=p["muted"],
-            fg_color=p["soft"], corner_radius=15, padx=10, pady=7,
+            fg_color=p["soft"], corner_radius=15, width=138, height=28,
         )
         self.detect_badge.pack(side="left")
         title = ctk.CTkFrame(header, fg_color="transparent")
@@ -315,7 +315,7 @@ class ConverterApp(ctk.CTk):
         foot.pack(fill="x", padx=16, pady=(3, 12))
         self.direction_detail = self._label(
             foot, "زبان ورودی: —", 9, color=p["accent"],
-            fg_color=p["accent_soft"], corner_radius=15, padx=10, pady=6,
+            fg_color=p["accent_soft"], corner_radius=15, width=270, height=28,
         )
         self.direction_detail.pack(side="left")
         self.input_count = self._label(foot, "۰ نویسه", 9, color=p["muted"])
