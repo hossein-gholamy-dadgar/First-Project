@@ -227,7 +227,7 @@ class KeyboardConverterApp:
         language = "انگلیسی" if direction == "en_to_fa" else "فارسی"
         self.in_info.config(text=f"تعداد نویسه: {fa(len(source))}   |   زبان: {language}")
         self.align(self.input)
-        if self.live.get() or force:
+        if self.live.get() or force or not source.strip():
             self.show(convert_text(source, direction, self.extras.get()))
 
     def show(self, result):
