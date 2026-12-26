@@ -233,6 +233,7 @@ class ConverterApp(ctk.CTk):
 
         if self.source:
             self.input_box.insert("1.0", self.source)
+            self._align(self.input_box, self.source)
         self._update_output()
 
     def _make_card(self, parent: Any):
