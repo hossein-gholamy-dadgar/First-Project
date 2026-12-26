@@ -39,7 +39,7 @@ def detect_direction(text):
     return "fa_to_en" if persian > latin else "en_to_fa"
 
 
-def convert_text(source_text, extras=False):
+def convert_text(source_text, *, extras=False):
     """تبدیل خودکار متن بر اساس زبان غالب ورودی و جایگاه کلیدها."""
     direction = detect_direction(source_text)
     mapping = english_to_persian if direction == "en_to_fa" else persian_to_english

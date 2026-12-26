@@ -480,7 +480,7 @@ class ConverterApp(ctk.CTk):
         source = self.input_box.get("1.0", "end-1c")
         self.source = source
         direction = self._direction(source)
-        result = convert_text(source, self.extras)
+        result = convert_text(source, extras=self.extras)
         self.output_box.configure(state="normal")
         self.output_box.delete("1.0", "end")
         self.output_box.insert("1.0", result)
