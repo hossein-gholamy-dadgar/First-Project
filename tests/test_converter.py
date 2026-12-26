@@ -30,12 +30,6 @@ def test_invalid_direction_raises_value_error():
         convert_text("test", "auto")
 
 
-def test_uploaded_gui_module_imports_without_opening_a_window():
-    import keyboard_layout_converter_gui
-
-    assert callable(keyboard_layout_converter_gui.main)
-
-
 def test_modern_gui_module_imports_when_dependency_is_installed():
     pytest.importorskip("customtkinter")
     import modern_gui

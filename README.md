@@ -4,27 +4,26 @@
 
 ## ✨ امکانات
 
-- تبدیل دوطرفه فارسی و انگلیسی و تشخیص خودکار جهت
-- رابط Tkinter با شش پوسته رنگی
-- انتخاب‌گر متحرک جهت تبدیل و کلیدهای روشن/خاموش انیمیشنی
-- محو شدن نرم پنجره و پنجره تنظیمات، Hover دکمه‌ها و اعلان شناور
-- پشتیبانی از تبدیل آنی، اعداد و علائم Shift
-- کپی خروجی، پاک کردن متن، جابه‌جایی جهت و تاریخچه نشست جاری
-- نسخه جایگزین رابط با CustomTkinter در فایل modern_gui.py
-- ذخیره پوسته انتخابی در settings.json
+- تبدیل دوطرفه فارسی و انگلیسی
+- تشخیص خودکار جهت تبدیل
+- رابط گرافیکی مدرن با CustomTkinter
+- داشبورد، مبدل متن، تاریخچه، تنظیمات و صفحه درباره برنامه
+- پوسته روشن و تاریک
+- پیش‌نمایش زنده هنگام تایپ با کاهش پردازش‌های تکراری
+- انیمیشن ورود، جابه‌جایی صفحات، تغییر پوسته و Hover دکمه‌ها
+- تبدیل اختیاری اعداد و علائم پشتیبانی‌شده
+- ذخیره تاریخچه با SQLite و ذخیره تنظیمات
+- کپی خروجی، تعویض جهت و میانبر `Ctrl + Enter`
 
 ## 🧰 فناوری‌ها
 
 - Python 3.10+
-- Tkinter (همراه Python)
-- CustomTkinter و Pillow برای رابط جایگزین
-- pytest برای آزمون‌ها
+- CustomTkinter
+- Pillow
+- SQLite
+- pytest
 
 ## 📦 نصب وابستگی‌ها
-
-برای اجرای رابط Tkinter اصلی، به نصب کتابخانه خارجی نیاز نیست.
-
-برای رابط جایگزین CustomTkinter:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -36,24 +35,12 @@ python -m pip install -r requirements.txt
 python -m pip install pytest
 ```
 
-## ▶️ اجرا
+## ▶️ اجرای برنامه
 
-رابط Tkinter دارای انیمیشن:
-
-```bash
-python keyboard_layout_converter_gui.py
-```
-
-رابط جایگزین CustomTkinter:
+رابط گرافیکی اصلی:
 
 ```bash
 python modern_gui.py
-```
-
-نسخه خط فرمان موتور تبدیل:
-
-```bash
-python keyboard_layout_converter.py
 ```
 
 ## 🧪 آزمون‌ها
@@ -62,25 +49,22 @@ python keyboard_layout_converter.py
 python -m pytest -q
 ```
 
-آزمون‌ها منطق تبدیل، ابزارهای انیمیشن و واردشدن ماژول‌های رابط را بررسی می‌کنند. برای بررسی تصویری پنجره‌ها باید برنامه در یک محیط گرافیکی اجرا شود.
+GitHub Actions با هر Push و Pull Request، فایل‌های Python را بررسی و آزمون‌های موتور تبدیل و رابط گرافیکی را اجرا می‌کند.
 
 ## 📁 ساختار فایل‌ها
 
 ```text
 .
-├── keyboard_layout_converter.py       # موتور مستقل تبدیل
-├── keyboard_layout_converter_gui.py   # رابط Tkinter اصلی
-├── ui_effects.py                      # ابزارهای انیمیشن و اجزای متحرک
-├── modern_gui.py                      # رابط جایگزین CustomTkinter
-├── requirements.txt                   # وابستگی‌های رابط جایگزین
+├── keyboard_layout_converter.py  # موتور مستقل تبدیل
+├── modern_gui.py                 # رابط گرافیکی اصلی
+├── requirements.txt              # وابستگی‌ها
 ├── tests/
-│   ├── test_converter.py
-│   └── test_ui_effects.py
+│   └── test_converter.py
 └── .github/workflows/
     └── tests.yml
 ```
 
-تنظیمات در settings.json ذخیره می‌شوند. فایل‌های محلی و کش Python نباید به مخزن اضافه شوند.
+فایل‌های محلی `settings.json` و `history.sqlite3` هنگام اجرای برنامه ساخته می‌شوند و نباید در Git ثبت شوند.
 
 ## 🔤 نمونه
 
@@ -90,7 +74,3 @@ Output: سلام
 ```
 
 این ابزار مترجم زبان نیست؛ حروف را از یک چیدمان صفحه‌کلید به چیدمان دیگر نگاشت می‌کند.
-
-## 🚧 وضعیت توسعه
-
-رابط Tkinter و ابزارهای انیمیشن در حال نگهداری و بهبود هستند.
