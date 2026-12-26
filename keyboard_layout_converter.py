@@ -10,7 +10,7 @@ english_to_persian = {
     "n": "د", "m": "ئ",
     "[": "ج", "]": "چ", ";": "ک", "'": "گ",
     ",": "و", "\\": "پ",
-    "C": "ژ"
+    "C": "ژ", "H": "آ"
 }
 
 # حروف بزرگ به همان حروف فارسی متناظر با کلید کوچک تبدیل می‌شوند.
@@ -23,11 +23,23 @@ for key in list(english_to_persian):
 persian_to_english = {}
 
 for english_key, persian_character in english_to_persian.items():
-    if english_key.islower() or english_key == "C":
+    if not english_key.isupper() or english_key in ("C", "H"):
         persian_to_english[persian_character] = english_key
 
 
-def convert_text(source_text, direction):
+# اعداد و علامت سؤال (گزینه «علائم و اعداد Shift»)
+EXTRAS = dict(zip("0123456789?", "۰۱۲۳۴۵۶۷۸۹؟"))
+EXTRAS_REVERSE = {value: key for key, value in EXTRAS.items()}
+
+
+def detect_direction(text):
+    """تشخیص جهت تبدیل بر اساس تعداد حروف فارسی و انگلیسی."""
+    persian = sum("\u0600" <= c <= "\u06ff" for c in text)
+    latin = sum(c.isascii() and c.isalpha() for c in text)
+    return "fa_to_en" if persian > latin else "en_to_fa"
+
+
+def convert_text(source_text, direction, extras=False):
     """تبدیل متن بر اساس جایگاه کلیدها در چیدمان فارسی و انگلیسی.
 
     direction باید یکی از مقادیر en_to_fa یا fa_to_en باشد.
@@ -38,6 +50,10 @@ def convert_text(source_text, direction):
         mapping = persian_to_english
     else:
         raise ValueError("جهت تبدیل نامعتبر است.")
+
+    if extras:
+        table = EXTRAS if direction == "en_to_fa" else EXTRAS_REVERSE
+        mapping = {**mapping, **table}
 
     return "".join(mapping.get(character, character) for character in source_text)
 

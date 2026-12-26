@@ -671,6 +671,8 @@ class KeyboardConverterApp:
         source_text = self.input_text.get("1.0", "end-1c")
 
         if not source_text.strip():
+            # از باقی ماندن نتیجه قبلی پس از خالی شدن ورودی جلوگیری می‌کنیم.
+            self.set_output("")
             messagebox.showinfo(
                 "متن ورودی",
                 "ابتدا متنی وارد کنید.",
