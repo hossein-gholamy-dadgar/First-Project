@@ -115,7 +115,7 @@ class KeyboardConverterApp:
 
         self.direction_buttons["en_to_fa"] = tk.Button(
             options,
-            text="English  ←  فارسی",
+            text="انگلیسی به فارسی",
             command=lambda: self.set_direction("en_to_fa"),
             font=(self.FONT, 10, "bold"),
             relief="flat",
@@ -133,7 +133,7 @@ class KeyboardConverterApp:
 
         self.direction_buttons["fa_to_en"] = tk.Button(
             options,
-            text="فارسی  ←  English",
+            text="فارسی به انگلیسی",
             command=lambda: self.set_direction("fa_to_en"),
             font=(self.FONT, 10, "bold"),
             relief="flat",
