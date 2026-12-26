@@ -4,31 +4,27 @@
 english_to_persian = {
     "q": "ض", "w": "ص", "e": "ث", "r": "ق", "t": "ف",
     "y": "غ", "u": "ع", "i": "ه", "o": "خ", "p": "ح",
-
     "a": "ش", "s": "س", "d": "ی", "f": "ب", "g": "ل",
     "h": "ا", "j": "ت", "k": "ن", "l": "م",
-
     "z": "ظ", "x": "ط", "c": "ز", "v": "ر", "b": "ذ",
     "n": "د", "m": "ئ",
-
     "[": "ج", "]": "چ", ";": "ک", "'": "گ",
     ",": "و", "\\": "پ",
-
-    # کلیدهای دارای حروف بزرگ نیز پشتیبانی می‌شوند.
-    # در چیدمان فارسی ویندوز، Shift + C حرف «ژ» را تولید می‌کند.
     "C": "ژ"
 }
 
-# حروف بزرگ دیگر همان خروجی کلیدهای کوچک را دارند.
+# حروف بزرگ به همان حروف فارسی متناظر با کلید کوچک تبدیل می‌شوند.
 for key in list(english_to_persian):
     if len(key) == 1 and "a" <= key <= "z":
         english_to_persian[key.upper()] = english_to_persian[key]
 
-# ساخت دیکشنری تبدیل فارسی به انگلیسی از روی دیکشنری اصلی
+# نگاشت معکوس فقط از کلیدهای اصلی ساخته می‌شود.
+# بنابراین حروف بزرگ، خروجی تبدیل فارسی به انگلیسی را تغییر نمی‌دهند.
 persian_to_english = {}
 
 for english_key, persian_character in english_to_persian.items():
-    persian_to_english[persian_character] = english_key
+    if english_key.islower() or english_key == "C":
+        persian_to_english[persian_character] = english_key
 
 print("تبدیل چیدمان کیبورد")
 print("1) انگلیسی به فارسی")
@@ -45,7 +41,6 @@ else:
     raise SystemExit
 
 source_text = input("متن را وارد کنید: ")
-
 result = ""
 
 for character in source_text:
