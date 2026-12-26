@@ -1,0 +1,54 @@
+# Persian Keyboard Layout Converter
+# تبدیل متن بر اساس جایگاه کلیدها در چیدمان فارسی و انگلیسی
+
+english_to_persian = {
+    "q": "ض", "w": "ص", "e": "ث", "r": "ق", "t": "ف",
+    "y": "غ", "u": "ع", "i": "ه", "o": "خ", "p": "ح",
+
+    "a": "ش", "s": "س", "d": "ی", "f": "ب", "g": "ل",
+    "h": "ا", "j": "ت", "k": "ن", "l": "م",
+
+    "z": "ظ", "x": "ط", "c": "ز", "v": "ر", "b": "ذ",
+    "n": "د", "m": "ئ",
+
+    "[": "ج", "]": "چ", ";": "ک", "'": "گ",
+    ",": "و", "\\": "پ",
+
+    # کلیدهای دارای حروف بزرگ نیز پشتیبانی می‌شوند.
+    # در چیدمان فارسی ویندوز، Shift + C حرف «ژ» را تولید می‌کند.
+    "C": "ژ"
+}
+
+# حروف بزرگ دیگر همان خروجی کلیدهای کوچک را دارند.
+for key in list(english_to_persian):
+    if len(key) == 1 and "a" <= key <= "z":
+        english_to_persian[key.upper()] = english_to_persian[key]
+
+# ساخت دیکشنری تبدیل فارسی به انگلیسی از روی دیکشنری اصلی
+persian_to_english = {}
+
+for english_key, persian_character in english_to_persian.items():
+    persian_to_english[persian_character] = english_key
+
+print("تبدیل چیدمان کیبورد")
+print("1) انگلیسی به فارسی")
+print("2) فارسی به انگلیسی")
+
+direction = input("جهت تبدیل را انتخاب کنید (1 یا 2): ").strip()
+
+if direction == "1":
+    mapping = english_to_persian
+elif direction == "2":
+    mapping = persian_to_english
+else:
+    print("انتخاب نامعتبر است. فقط عدد 1 یا 2 را وارد کنید.")
+    raise SystemExit
+
+source_text = input("متن را وارد کنید: ")
+
+result = ""
+
+for character in source_text:
+    result += mapping.get(character, character)
+
+print("نتیجه:", result)
