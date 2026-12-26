@@ -19,32 +19,48 @@ for key in list(english_to_persian):
         if key.upper() not in english_to_persian:
             english_to_persian[key.upper()] = english_to_persian[key]
 
-# نگاشت معکوس فقط از کلیدهای اصلی ساخته می‌شود.
-# بنابراین حروف بزرگ، خروجی تبدیل فارسی به انگلیسی را تغییر نمی‌دهند.
+# ساخت نگاشت معکوس از کلیدهای اصلی
 persian_to_english = {}
 
 for english_key, persian_character in english_to_persian.items():
     if english_key.islower() or english_key == "C":
         persian_to_english[persian_character] = english_key
 
-print("تبدیل چیدمان کیبورد")
-print("1) انگلیسی به فارسی")
-print("2) فارسی به انگلیسی")
 
-direction = input("جهت تبدیل را انتخاب کنید (1 یا 2): ").strip()
+def convert_text(source_text, direction):
+    """تبدیل متن بر اساس جایگاه کلیدها در چیدمان فارسی و انگلیسی.
 
-if direction == "1":
-    mapping = english_to_persian
-elif direction == "2":
-    mapping = persian_to_english
-else:
-    print("انتخاب نامعتبر است. فقط عدد 1 یا 2 را وارد کنید.")
-    raise SystemExit
+    direction باید یکی از مقادیر en_to_fa یا fa_to_en باشد.
+    """
+    if direction == "en_to_fa":
+        mapping = english_to_persian
+    elif direction == "fa_to_en":
+        mapping = persian_to_english
+    else:
+        raise ValueError("جهت تبدیل نامعتبر است.")
 
-source_text = input("متن را وارد کنید: ")
-result = ""
+    return "".join(mapping.get(character, character) for character in source_text)
 
-for character in source_text:
-    result += mapping.get(character, character)
 
-print("نتیجه:", result)
+def main():
+    """اجرای نسخه خط فرمان برنامه."""
+    print("تبدیل چیدمان کیبورد")
+    print("1) انگلیسی به فارسی")
+    print("2) فارسی به انگلیسی")
+
+    direction_choice = input("جهت تبدیل را انتخاب کنید (1 یا 2): ").strip()
+
+    if direction_choice == "1":
+        direction = "en_to_fa"
+    elif direction_choice == "2":
+        direction = "fa_to_en"
+    else:
+        print("انتخاب نامعتبر است. فقط عدد 1 یا 2 را وارد کنید.")
+        return
+
+    source_text = input("متن را وارد کنید: ")
+    print("نتیجه:", convert_text(source_text, direction))
+
+
+if __name__ == "__main__":
+    main()
